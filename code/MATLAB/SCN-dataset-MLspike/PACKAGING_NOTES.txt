@@ -1,0 +1,9 @@
+Packaging notes
+================
+
+- Preserved the supplied MLspike and Brick source trees.
+- Renamed upstream archive folders to `MLspike/` and `brick/` for a clearer package layout.
+- Added a top-level README describing the supplied code, dependency, usage, parameters, and citation.
+- No algorithmic source code was modified.
+- No runtime testing or validation was performed.
+- Retain the original README files and attribution notices in both source trees.

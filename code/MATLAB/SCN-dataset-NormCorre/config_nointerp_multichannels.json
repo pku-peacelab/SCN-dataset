@@ -1,0 +1,44 @@
+{
+    "factory": {
+        "datapath": "EDIT_THIS_INPUT_DATA_ROOT",
+        "taskpath": "EDIT_THIS_OUTPUT_TASK_ROOT",
+        "progresspath": "progress.txt",
+        "logpath": "log.txt",
+        "outputmethod": "NormCorre",
+        "dataid": [
+            "d00048"
+        ],
+        "inputmethod": [],
+        "describe": [
+            "2PM"
+        ],
+        "errorpath": "error.txt",
+        "mspec": ""
+    },
+    "CellVideoFolderName": "CellVideo",
+    "CellVideo_Template": "CellVideo2",
+    "method": "NormCorre",
+    "video": {
+        "filetype": "tif",
+        "roi_size": 1
+    },
+    "collation": {
+        "filetype": "tif",
+        "cellvideo": "CellVideo",
+        "cn": "Avg",
+        "processedvideo": "ProcessedVideo"
+    },
+    "methodtype": "nointerp_multichannels",
+    "alignment": {
+        "grid_size1": 32,
+        "max_shift": 200,
+        "iter": 1,
+        "bin_width": 50,
+        "grid_size2": 32,
+        "type": "rigid",
+        "mot_uf": 4,
+        "init_batch": 50,
+        "us_fac": 50,
+        "max_dev": 3
+    }
+}

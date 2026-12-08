@@ -1,0 +1,6 @@
+Packaging notes:
+- Preserved the supplied MATLAB source files and included NoRMCorre-master source.
+- Replaced machine-specific datapath/taskpath values in JSON configs with editable placeholders.
+- Added README documentation describing supplied entry points, modes, inputs, outputs, and citation.
+- No algorithmic code changes or execution validation were performed.
+- Review NoRMCorre-master/license.txt before redistribution.

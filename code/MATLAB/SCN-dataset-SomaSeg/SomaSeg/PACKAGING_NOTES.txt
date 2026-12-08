@@ -1,0 +1,10 @@
+Packaging notes
+================
+
+- Extracted the supplied SomaSeg.zip archive.
+- Excluded Python __pycache__ directories and .pyc/.pyo bytecode files.
+- Preserved the supplied MATLAB/Python source, model weights, parameter MAT file, and shell script.
+- Added README.md based on static inspection of the supplied source.
+- No algorithmic code changes were made.
+- The pipeline was not executed or runtime-validated.
+- Review hard-coded paths, external project dependencies, Python/TensorFlow compatibility, and third-party licenses before public release.
