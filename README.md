@@ -4,7 +4,7 @@
 
 This repository provides longitudinal in vivo calcium imaging data and synchronized behavioral annotations from the suprachiasmatic nucleus (SCN) of freely behaving mice.
 
-The dataset includes recordings collected over an approximately 48-hour experimental period from six mice, comprising three wild-type (WT) control mice and three Bmal1 conditional knockout (cKO) mice.
+The dataset includes recordings collected over an approximately 48-hour experimental period from six mice, comprising three Vgat-Cre control mice and three Bmal1 conditional knockout (Bmal1 cKO) mice.
 
 Calcium imaging was performed using a miniature two-photon microscope at a sampling frequency of 2.22 Hz. The dataset contains baseline fluorescence signals, normalized calcium fluorescence signals, behavioral annotations, and corresponding temporal information.
 
@@ -18,7 +18,7 @@ The repository is organized as follows:
 SCN-dataset/
 │
 ├── data/
-│   ├── WT/
+│   ├── Control_VgatCre/
 │   │   ├── Control_Mouse01.mat
 │   │   ├── Control_Mouse02.mat
 │   │   └── Control_Mouse03.mat
@@ -46,7 +46,7 @@ The dataset contains six individual animals divided into two experimental groups
 
 | Group | Number of animals | Description |
 |---|---:|---|
-| WT | 3 | Wild-type control mice |
+| Vgat-Cre control | 3 | Vgat-Cre control mice |
 | Bmal1 cKO | 3 | Bmal1 conditional knockout mice |
 | Total | 6 | Six individual animals |
 
@@ -59,7 +59,8 @@ Each MATLAB file corresponds to one individual mouse.
 - **Imaging technique:** In vivo miniature two-photon calcium imaging.
 - **Experimental period:** Approximately 48 hours.
 - **Sampling frequency:** 2.22 Hz.
-- **Experimental groups:** WT controls and Bmal1 conditional knockout mice.
+- **Control group:** Vgat-Cre mice.
+- **Experimental group:** Bmal1 conditional knockout mice.
 - **Data modalities:** Calcium fluorescence signals, behavioral annotations, and temporal information.
 
 Calcium imaging recordings were collected alongside behavioral monitoring, allowing neuronal activity to be examined in relation to behavioral states and temporal patterns.
@@ -132,8 +133,8 @@ All experimental data are provided in MATLAB `.mat` format.
 ### 6.1 Loading Data in MATLAB
 
 ```matlab
-% Load an individual mouse dataset
-data = load('data/WT/Control_Mouse01.mat');
+% Load an individual Vgat-Cre control mouse
+data = load('data/Control_VgatCre/Control_Mouse01.mat');
 
 % Access calcium fluorescence data
 Fb = data.Fb;
@@ -154,7 +155,7 @@ head(label)
 To inspect the variables stored in a MAT file:
 
 ```matlab
-whos('-file', 'data/WT/Control_Mouse01.mat')
+whos('-file', 'data/Control_VgatCre/Control_Mouse01.mat')
 ```
 
 ### 6.2 Loading Data in Python
@@ -164,7 +165,7 @@ For MATLAB v7.3 files, which use the HDF5 format, the data can be accessed using
 ```python
 import h5py
 
-file_path = 'data/WT/Control_Mouse01.mat'
+file_path = 'data/Control_VgatCre/Control_Mouse01.mat'
 
 with h5py.File(file_path, 'r') as f:
     print(list(f.keys()))
