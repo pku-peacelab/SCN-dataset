@@ -37,6 +37,17 @@ DEFAULT_EPOCHS = 20
 DEFAULT_OUTPUT = Path("results/hour_time_prediction")
 
 
+
+def _table_column(h5, name):
+    """Resolve a named column in the SCN MATLAB v7.3 MCOS label table."""
+    refs = h5["#subsystem#/MCOS"][()].ravel()
+    names = ["".join(map(chr, h5[r][()].ravel())) for r in h5[refs[7]][()].flat]
+    columns = h5[refs[2]][()].ravel()
+    if len(names) != len(columns) or names.count(name) != 1:
+        raise KeyError(f"Cannot identify label.{name} in the MATLAB table.")
+    return h5[columns[names.index(name)]]
+
+
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -114,6 +125,10 @@ def _extract_realtime_from_object(obj: Any) -> Any:
 def _read_realtime_hdf5(path: Path) -> Any:
     """Fallback reader for MATLAB v7.3 files."""
     with h5py.File(path, "r") as h5:
+        if isinstance(h5.get("label"), h5py.Dataset) and "#subsystem#/MCOS" in h5:
+            column = _table_column(h5, "realtime")
+            return [h5[r][()].astype("<u2", copy=False).tobytes().decode("utf-16-le").rstrip("\x00")
+                    if r else "" for r in column[()].ravel(order="F")]
         matches = []
 
         def visitor(name, obj):

@@ -12,31 +12,12 @@ These data provide a resource for investigating SCN neuronal population dynamics
 
 ## 2. Repository Structure
 
-The repository is organized as follows:
-
-```text
-SCN-dataset/
-│
-├── data/
-│   ├── Control_VgatCre/
-│   │   ├── Control_Mouse01.mat
-│   │   ├── Control_Mouse02.mat
-│   │   └── Control_Mouse03.mat
-│   │
-│   └── Bmal1_KO/
-│       ├── Bmal1_cKO_Mouse01.mat
-│       ├── Bmal1_cKO_Mouse02.mat
-│       └── Bmal1_cKO_Mouse03.mat
-│
-├── code/
-│   ├── MATLAB/
-│   └── Python/
-│
-├── docs/
-│
-├── .gitattributes
-└── README.md
-```
+| Directory | Contents |
+|---|---|
+| [data/Control_VgatCre](data/Control_VgatCre/) | Vgat-Cre control recordings |
+| [data/Bmal1_KO](data/Bmal1_KO/) | Bmal1 cKO recordings |
+| [code/MATLAB](code/MATLAB/) | Calcium imaging analysis |
+| [code/Python](code/Python/) | Time and sleep/wake prediction |
 
 Large MATLAB files (`.mat`) are managed using Git Large File Storage (Git LFS).
 
@@ -67,7 +48,7 @@ Calcium imaging recordings were collected alongside behavioral monitoring, allow
 
 ## 5. Data Description
 
-Each MATLAB `.mat` file contains three primary variables: `Fb`, `dff`, and `label`.
+Each recording contains fluorescence traces, neuronal coordinates and frame-level annotations.
 
 ### 5.1 Calcium Fluorescence Data
 
@@ -124,6 +105,7 @@ Each row corresponds to an imaging time point. Behavioral annotations and timest
 |---|---|---|
 | `Fb` | Frames × Neurons, double | Baseline fluorescence |
 | `dff` | Frames × Neurons, double | Normalized calcium fluorescence |
+| `center` | Neurons × 2, double | Neuron center coordinates (x, y) in µm |
 | `label` | MATLAB table, Frames × 6 | Behavioral and temporal annotations |
 
 ## 6. Data Loading and Access
@@ -168,18 +150,38 @@ import h5py
 file_path = 'data/Control_VgatCre/Control_Mouse01.mat'
 
 with h5py.File(file_path, 'r') as f:
-    print(list(f.keys()))
+    dff = f["dff"][()].T  # frames × neurons
+    print(dff.shape)  # (320179, 89)
 ```
 
-MATLAB tables and cell arrays may require additional interpretation when loaded into Python.
+The prediction scripts read the timestamps and sleep labels from the MATLAB table in the same file.
 
-## 7. Reproducibility and Analysis
+## 7. Prediction example
 
-This repository is intended to support independent analysis and further investigation of SCN neuronal calcium dynamics.
+The example uses all 89 neurons in `Control_Mouse01.mat`. Run the commands from the repository root with Python 3.11 and Git LFS installed.
 
-Analysis scripts associated with the study will be organized in the `code/` directory.
+```sh
+git lfs pull --include="data/Control_VgatCre/Control_Mouse01.mat"
+python -m pip install -r code/Python/SCN-dataset-HourTimePrediction/requirements.txt -r code/Python/SCN-dataset-MinuteTimePrediction/requirements.txt -r code/Python/SCN-dataset-SleepWakePrediction/requirements.txt
+```
 
-The accompanying code and documentation will provide information about calcium signal processing, behavioral analysis, temporal alignment, and statistical procedures.
+Each model uses 20-frame ΔF/F segments and trains for 100 epochs. The scripts save checkpoints, training histories and evaluation metrics in separate directories under `results/Control_Mouse01/`.
+
+```sh
+python code/Python/SCN-dataset-HourTimePrediction/src/hour_time_prediction.py --mat-file data/Control_VgatCre/Control_Mouse01.mat --signal dff --n-neurons all --epochs 100 --output results/Control_Mouse01/hour_time_prediction
+python code/Python/SCN-dataset-MinuteTimePrediction/src/minute_time_prediction.py --mat-file data/Control_VgatCre/Control_Mouse01.mat --signal dff --n-neurons all --epochs 100 --output results/Control_Mouse01/minute_time_prediction
+python code/Python/SCN-dataset-SleepWakePrediction/src/sleep_wake_prediction.py --mat-file data/Control_VgatCre/Control_Mouse01.mat --signal dff --n-neurons all --epochs 100 --output results/Control_Mouse01/sleep_wake_prediction
+```
+
+### Test results for Control_Mouse01
+
+| Prediction task | Test accuracy |
+|---|---:|
+| [Clock hour](code/Python/SCN-dataset-HourTimePrediction/README.md) | 98.31% |
+| [Time of day (30-minute groups)](code/Python/SCN-dataset-MinuteTimePrediction/README.md) | 96.80% |
+| [Sleep/wake](code/Python/SCN-dataset-SleepWakePrediction/README.md) | 97.78% |
+
+The sleep/wake classifier achieved a ROC AUC of 0.9977. Each model used a stratified random split of segments from this recording (80% training, 20% testing, seed 42). Adjacent segments can occur in different sets. These scores measure performance within one recording. Generalization to other days or animals was not evaluated.
 
 ## 8. Related Publication
 

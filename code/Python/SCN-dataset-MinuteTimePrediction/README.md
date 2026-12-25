@@ -132,80 +132,21 @@ Feature standardization is performed using `StandardScaler`. The scaler is fitte
 
 ## 8. Installation
 
-Python 3 and the packages listed in `requirements.txt` are required.
+Run the commands from the [repository root](../../../). The example uses Python 3.11 and the MATLAB v7.3 recording retrieved with Git LFS.
 
-Install the dependencies with:
-
-```bash
-pip install -r requirements.txt
+```sh
+python -m pip install -r code/Python/SCN-dataset-MinuteTimePrediction/requirements.txt
 ```
 
-The pipeline uses:
+## 9. Example run
 
-- NumPy
-- SciPy
-- scikit-learn
-- PyTorch
-- h5py
+This example uses all 89 neurons from `Control_Mouse01.mat` and trains for 100 epochs on 20-frame ΔF/F segments.
 
-CUDA-enabled PyTorch is used automatically when a compatible GPU is available; otherwise, computation runs on the CPU.
-
-## 9. Usage
-
-Run the script from the repository root directory.
-
-### 9.1 Select the fluorescence signal and neuron count
-
-The input signal and number of neurons can be selected through command-line arguments.
-
-Use `dff` and the first 50 neurons:
-
-```bash
-python src/minute_time_prediction.py \
-    --mat-file "data/Control_VgatCre/Control_Mouse01.mat" \
-    --signal dff \
-    --n-neurons 50 \
-    --output results/minute_time_prediction_dff_50 \
-    --epochs 20
+```sh
+python code/Python/SCN-dataset-MinuteTimePrediction/src/minute_time_prediction.py --mat-file data/Control_VgatCre/Control_Mouse01.mat --signal dff --n-neurons all --epochs 100 --output results/Control_Mouse01/minute_time_prediction
 ```
 
-Use `Fb` and the first 100 neurons:
-
-```bash
-python src/minute_time_prediction.py \
-    --mat-file "data/Control_VgatCre/Control_Mouse01.mat" \
-    --signal Fb \
-    --n-neurons 100 \
-    --output results/minute_time_prediction_Fb_100 \
-    --epochs 20
-```
-
-Use `dff` and all available neurons:
-
-```bash
-python src/minute_time_prediction.py \
-    --mat-file "data/Control_VgatCre/Control_Mouse01.mat" \
-    --signal dff \
-    --n-neurons all \
-    --output results/minute_time_prediction_dff_all \
-    --epochs 20
-```
-
-### 9.2 Configure the default settings
-
-The default settings can also be changed in the configuration section at the beginning of `src/minute_time_prediction.py`:
-
-```python
-FLUORESCENCE_MAT = Path("data/Control_VgatCre/Control_Mouse01.mat")
-FLUORESCENCE_VARIABLE = "dff"
-N_NEURONS = 50
-```
-
-Set `FLUORESCENCE_VARIABLE` to either `"Fb"` or `"dff"`.
-
-Set `N_NEURONS` to a positive integer to use the first specified number of neurons, or set it to `None` to use all available neurons.
-
-The command-line arguments `--mat-file`, `--signal`, `--n-neurons`, `--output`, and `--epochs` can be used to override the corresponding runtime settings.
+Test accuracy was **96.80%** on the held-out 20% of segments from this recording. The split was stratified by class with a random seed of 42.
 
 ## 10. Output Files
 

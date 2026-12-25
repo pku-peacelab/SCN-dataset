@@ -51,6 +51,17 @@ OUTPUT_DIR = Path("results/minute_time_prediction")
 # 2. Reproducibility
 # ---------------------------------------------------------------------
 
+
+def _table_column(h5, name):
+    """Resolve a named column in the SCN MATLAB v7.3 MCOS label table."""
+    refs = h5["#subsystem#/MCOS"][()].ravel()
+    names = ["".join(map(chr, h5[r][()].ravel())) for r in h5[refs[7]][()].flat]
+    columns = h5[refs[2]][()].ravel()
+    if len(names) != len(columns) or names.count(name) != 1:
+        raise KeyError(f"Cannot identify label.{name} in the MATLAB table.")
+    return h5[columns[names.index(name)]]
+
+
 def set_seed(seed: int = RANDOM_STATE) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -95,6 +106,8 @@ def _load_realtime_from_v73(mat_path: Path) -> list[str]:
         if "label" not in h5:
             raise KeyError("Variable 'label' not found in the MAT file.")
         label_group = h5["label"]
+        if isinstance(label_group, h5py.Dataset) and "#subsystem#/MCOS" in h5:
+            return _read_hdf5_matlab_cell_strings(_table_column(h5, "realtime"), h5)
         if "realtime" not in label_group:
             raise KeyError(
                 "Could not find label/realtime in this v7.3 MAT file. "

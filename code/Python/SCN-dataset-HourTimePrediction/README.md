@@ -117,52 +117,21 @@ Feature standardization is performed using `StandardScaler`. The scaler is fitte
 
 ## 8. Installation
 
-Install the required packages:
+Run the commands from the [repository root](../../../). The example uses Python 3.11 and the MATLAB v7.3 recording retrieved with Git LFS.
 
-```bash
-pip install -r requirements.txt
+```sh
+python -m pip install -r code/Python/SCN-dataset-HourTimePrediction/requirements.txt
 ```
 
-The pipeline uses NumPy, SciPy, scikit-learn, PyTorch, and h5py. CUDA is used automatically when a compatible GPU is available; otherwise, computation runs on the CPU.
+## 9. Example run
 
-## 9. Usage
+This example uses all 89 neurons from `Control_Mouse01.mat` and trains for 100 epochs on 20-frame ΔF/F segments.
 
-Run commands from the repository root directory.
-
-### Use dF/F and the first 50 neurons
-
-```bash
-python src/hour_time_prediction.py \
-    --mat-file "data/Control_VgatCre/Control_Mouse01.mat" \
-    --signal dff \
-    --n-neurons 50 \
-    --output results/hour_prediction_dff_50 \
-    --epochs 20
+```sh
+python code/Python/SCN-dataset-HourTimePrediction/src/hour_time_prediction.py --mat-file data/Control_VgatCre/Control_Mouse01.mat --signal dff --n-neurons all --epochs 100 --output results/Control_Mouse01/hour_time_prediction
 ```
 
-### Use baseline fluorescence and the first 100 neurons
-
-```bash
-python src/hour_time_prediction.py \
-    --mat-file "data/Control_VgatCre/Control_Mouse01.mat" \
-    --signal Fb \
-    --n-neurons 100 \
-    --output results/hour_prediction_Fb_100 \
-    --epochs 20
-```
-
-### Use all available neurons
-
-```bash
-python src/hour_time_prediction.py \
-    --mat-file "data/Control_VgatCre/Control_Mouse01.mat" \
-    --signal dff \
-    --n-neurons all \
-    --output results/hour_prediction_dff_all \
-    --epochs 20
-```
-
-The MAT file, fluorescence variable, neuron count, segment length, train/test split, random seed, batch size, learning rate, number of epochs, and output directory can be configured through command-line arguments.
+Test accuracy was **98.31%** on the held-out 20% of segments from this recording. The split was stratified by class with a random seed of 42.
 
 ## 10. Output Files
 

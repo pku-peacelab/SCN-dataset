@@ -31,6 +31,17 @@ from sklearn.model_selection import train_test_split
 from torch.utils.data import DataLoader, TensorDataset
 
 
+
+def _table_column(h5, name):
+    """Resolve a named column in the SCN MATLAB v7.3 MCOS label table."""
+    refs = h5["#subsystem#/MCOS"][()].ravel()
+    names = ["".join(map(chr, h5[r][()].ravel())) for r in h5[refs[7]][()].flat]
+    columns = h5[refs[2]][()].ravel()
+    if len(names) != len(columns) or names.count(name) != 1:
+        raise KeyError(f"Cannot identify label.{name} in the MATLAB table.")
+    return h5[columns[names.index(name)]]
+
+
 def set_seed(seed: int) -> None:
     random.seed(seed)
     np.random.seed(seed)
@@ -74,7 +85,7 @@ def find_field(obj: Any, field_name: str):
     return None
 
 
-def load_mat_file(mat_path: Path) -> dict:
+def load_mat_file(mat_path: Path, signal_name: str = "dff") -> dict:
     """Load standard MATLAB MAT files, including nested MATLAB structures."""
     if not mat_path.is_file():
         raise FileNotFoundError(f"MAT file not found: {mat_path}")
@@ -82,11 +93,18 @@ def load_mat_file(mat_path: Path) -> dict:
         return scipy.io.loadmat(
             mat_path, squeeze_me=True, struct_as_record=False
         )
-    except NotImplementedError as exc:
-        raise RuntimeError(
-            "This MAT file appears to use MATLAB v7.3/HDF5 format. "
-            "This version of the pipeline expects a scipy-readable MAT file."
-        ) from exc
+    except NotImplementedError:
+        import h5py
+
+        with h5py.File(mat_path, "r") as h5:
+            if "label/sleeping" in h5:
+                sleeping = h5["label/sleeping"]
+            else:
+                sleeping = _table_column(h5, "sleeping")
+            return {
+                signal_name: h5[signal_name][()].T,
+                "label": {"sleeping": sleeping[()].ravel()},
+            }
 
 
 def extract_sleeping_label(mat: dict) -> np.ndarray:
@@ -133,7 +151,7 @@ def load_fluorescence(mat: dict, signal_name: str) -> np.ndarray:
 
 
 def load_data(mat_path: Path, signal_name: str, n_neurons: int | None):
-    mat = load_mat_file(mat_path)
+    mat = load_mat_file(mat_path, signal_name)
     labels = extract_sleeping_label(mat)
     fluorescence = load_fluorescence(mat, signal_name)
 
